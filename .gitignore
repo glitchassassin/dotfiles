@@ -1,0 +1,16 @@
+# tmux plugins (managed by tpm)
+tmux/plugins/
+
+# neovim debug/test artifacts
+nvim/tt.*
+nvim/.tests
+nvim/doc/tags
+nvim/debug
+nvim/.repro
+nvim/foo.*
+nvim/*.log
+nvim/data
+
+# OS
+.DS_Store
+*.log
