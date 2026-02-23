@@ -8,15 +8,24 @@ DOTFILES="$(cd "$(dirname "$0")" && pwd)"
 
 echo "Installing dotfiles from $DOTFILES..."
 
+# ── Privilege escalation ──────────────────────────────────────────────────────
+# Use sudo when available; fall back to plain execution when already root.
+
+if command -v sudo &>/dev/null; then
+  SUDO="sudo"
+else
+  SUDO=""
+fi
+
 # ── System packages ───────────────────────────────────────────────────────────
 
 if command -v apt-get &>/dev/null; then
-  apt-get update
-  apt-get install -y zsh curl git man-db tmux ripgrep
+  $SUDO apt-get update
+  $SUDO apt-get install -y zsh curl git man-db tmux ripgrep
 elif command -v apk &>/dev/null; then
-  apk add --no-cache zsh curl git mandoc man-pages tmux ripgrep
+  $SUDO apk add --no-cache zsh curl git mandoc man-pages tmux ripgrep
 elif command -v yum &>/dev/null; then
-  yum install -y zsh curl git man-db tmux ripgrep
+  $SUDO yum install -y zsh curl git man-db tmux ripgrep
 else
   echo "Warning: no supported package manager found; skipping system packages" >&2
 fi
@@ -69,12 +78,12 @@ cd /tmp/
 
 # Neovim — Alpine's package repo has neovim; glibc release binary for apt/yum
 if command -v apk &>/dev/null; then
-  apk add neovim
+  $SUDO apk add neovim
 else
   curl -LO "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-${NVIMEXT}.tar.gz"
-  rm -rf /opt/nvim
-  tar -C /opt -xzf "nvim-linux-${NVIMEXT}.tar.gz"
-  ln -sf "/opt/nvim-linux-${NVIMEXT}/bin/nvim" /usr/local/bin/nvim
+  $SUDO rm -rf /opt/nvim
+  $SUDO tar -C /opt -xzf "nvim-linux-${NVIMEXT}.tar.gz"
+  $SUDO ln -sf "/opt/nvim-linux-${NVIMEXT}/bin/nvim" /usr/local/bin/nvim
 fi
 
 # fzf — use --no-update-rc since .zshrc sources ~/.fzf.zsh directly
@@ -85,7 +94,7 @@ git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
 LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | grep -Po '"tag_name": "v\K[^"]*')
 curl -Lo lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LAZYGIT_VERSION}_Linux_${NVIMEXT}.tar.gz"
 tar xf lazygit.tar.gz lazygit
-install lazygit /usr/local/bin
+$SUDO install lazygit /usr/local/bin
 mkdir -p ~/.config/lazygit/
 touch ~/.config/lazygit/config.yml
 
@@ -93,9 +102,9 @@ touch ~/.config/lazygit/config.yml
 FD_VERSION=$(curl -s "https://api.github.com/repos/sharkdp/fd/releases/latest" | grep -Po '"tag_name": "v\K[^"]*')
 if command -v apt-get &>/dev/null; then
   curl -Lo fd.deb "https://github.com/sharkdp/fd/releases/download/v${FD_VERSION}/fd_${FD_VERSION}_${FDEXT_DEB}.deb"
-  dpkg -i fd.deb
+  $SUDO dpkg -i fd.deb
 elif command -v apk &>/dev/null; then
-  apk add fd
+  $SUDO apk add fd
 else
   # tar.gz fallback — detect musl vs glibc
   if ldd --version 2>&1 | grep -iq musl; then
@@ -105,7 +114,7 @@ else
   fi
   curl -Lo fd.tar.gz "https://github.com/sharkdp/fd/releases/download/v${FD_VERSION}/fd-v${FD_VERSION}-${FDARCH}-unknown-linux-${FDLIBC}.tar.gz"
   tar xf fd.tar.gz
-  install "fd-v${FD_VERSION}-${FDARCH}-unknown-linux-${FDLIBC}/fd" /usr/local/bin/fd
+  $SUDO install "fd-v${FD_VERSION}-${FDARCH}-unknown-linux-${FDLIBC}/fd" /usr/local/bin/fd
 fi
 
 # Claude Code
