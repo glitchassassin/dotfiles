@@ -30,6 +30,8 @@ else
   echo "Warning: no supported package manager found; skipping system packages" >&2
 fi
 
+$SUDO chsh -s "$(which zsh)" "$USER"
+
 # ── oh-my-zsh + powerlevel10k ─────────────────────────────────────────────────
 
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
