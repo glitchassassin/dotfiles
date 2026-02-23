@@ -43,15 +43,6 @@ ln -sf "$DOTFILES/.gitconfig" ~/.gitconfig
 ln -sf "$DOTFILES/nvim" ~/.config/nvim
 ln -sf "$DOTFILES/tmux" ~/.config/tmux
 
-# ── nvm + node ────────────────────────────────────────────────────────────────
-# PROFILE=/dev/null prevents nvm from modifying shell rc files (already in .zshrc)
-
-curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | PROFILE=/dev/null bash
-export NVM_DIR="$HOME/.nvm"
-. "$NVM_DIR/nvm.sh"
-nvm install 20
-nvm use 20
-
 # ── Arch detection ────────────────────────────────────────────────────────────
 
 ARCH=$(uname -m)
@@ -117,8 +108,8 @@ else
   install "fd-v${FD_VERSION}-${FDARCH}-unknown-linux-${FDLIBC}/fd" /usr/local/bin/fd
 fi
 
-# OpenAI Codex CLI
-npm install -g @openai/codex
+# Claude Code
+curl -fsSL https://claude.ai/install.sh | bash
 
 # GitHub SSH host key
 mkdir -p ~/.ssh

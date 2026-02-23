@@ -33,4 +33,4 @@ git clone git@github.com:glitchassassin/dotfiles.git ~/dotfiles
   - Language support: Python, TypeScript, JSON, Markdown, YAML
   - OSC52 clipboard (copy-only, for terminal/SSH use)
 - **Terminal multiplexer**: tmux with tokyo-night theme + vim-tmux-navigator
-- **Tools**: neovim, fzf, lazygit, fd, ripgrep, OpenAI Codex CLI, nvm (Node 20)
+- **Tools**: neovim, fzf, lazygit, fd, ripgrep, Claude Code
