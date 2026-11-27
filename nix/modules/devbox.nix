@@ -98,11 +98,7 @@ in
     # group is root-equivalent anyway, so this doesn't widen access much.
     security.sudo.wheelNeedsPassword = false;
 
-    # tmux/tmux.conf sets `default-shell /bin/zsh`, which doesn't exist on NixOS.
-    systemd.tmpfiles.rules = [
-      "L+ /bin/zsh - - - - ${pkgs.zsh}/bin/zsh"
-      "d /var/lib/devbox 0700 root root -"
-    ];
+    systemd.tmpfiles.rules = [ "d /var/lib/devbox 0700 root root -" ];
 
     # ── Dev services ────────────────────────────────────────────────────────
     virtualisation.docker = {
