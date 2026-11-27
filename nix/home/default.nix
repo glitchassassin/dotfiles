@@ -21,7 +21,10 @@ in
   home.packages = with pkgs; [
     # Coding agents (llm-agents.nix tracks upstream releases daily)
     agents.claude-code
-    agents.codex
+    # Codex from nixpkgs: a few days behind, but llm-agents' build keeps its
+    # 2.2 GiB Rust vendor dir as a runtime dependency (paths embedded in the
+    # binary). Switch back to agents.codex once that's fixed.
+    codex
     agents.antigravity-cli # `agy`
 
     # Languages
