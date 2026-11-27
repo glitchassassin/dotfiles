@@ -1,0 +1,22 @@
+# Opens a PR each week bumping flake.lock (nixpkgs, home-manager, disko and
+# llm-agents), which is what keeps the agent CLIs, Python and Node current.
+name: Update flake.lock
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * 1" # Mondays 09:00 UTC
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - uses: DeterminateSystems/update-flake-lock@v29
+        with:
+          pr-title: "Update flake.lock"

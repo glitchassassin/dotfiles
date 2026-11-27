@@ -14,3 +14,7 @@ nvim/data
 # OS
 .DS_Store
 *.log
+
+# nix build output
+result
+result-*
