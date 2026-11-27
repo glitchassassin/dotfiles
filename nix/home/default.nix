@@ -1,9 +1,8 @@
 # Home Manager config shared by every machine (NixOS devbox and macOS).
 #
-# The dotfiles themselves (everything under config/) are
-# symlinked from a live checkout of this repo rather than copied into the Nix
-# store. Edits show up in `git status`, lazy.nvim can write lazy-lock.json,
-# and install.sh can keep using the same files in devcontainers.
+# The dotfiles themselves (everything under config/) are symlinked from a live
+# checkout of this repo rather than copied into the Nix store, so edits show
+# up in `git status` without a rebuild and lazy.nvim can write lazy-lock.json.
 {
   config,
   lib,
@@ -31,7 +30,7 @@ in
     nodejs_latest # newest Node release line (26 today; moves to 27 when it ships)
     pnpm
 
-    # Editor + CLI tools from install.sh
+    # Editor + CLI tools
     neovim
     tmux
     lazygit
@@ -62,15 +61,14 @@ in
   xdg.configFile."nvim".source = link "config/nvim";
   xdg.configFile."tmux".source = link "config/tmux";
 
-  # .zshrc sources this when it exists. It points oh-my-zsh and powerlevel10k
-  # at the Nix copies; without it .zshrc falls back to install.sh's ~/.oh-my-zsh.
+  # Sourced by config/zsh/zshrc, which can't contain Nix store paths itself.
   xdg.configFile."zsh/nix-env.zsh".text = ''
     export DOTFILES_OMZ=${pkgs.oh-my-zsh}/share/oh-my-zsh
     export DOTFILES_P10K=${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
     source ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh
   '';
 
-  # Clone the repo the links above point at, plus tpm (like install.sh does).
+  # Clone the repo the links above point at, plus tpm.
   # Both are skipped if already present. Non-fatal so a boot without network
   # doesn't fail activation.
   home.activation.cloneDotfiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

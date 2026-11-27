@@ -1,61 +1,61 @@
 # dotfiles
 
-Personal dev environment configuration consolidating neovim, tmux, and shell setup. Intended to be imported by devcontainers for personal tooling.
+My dev environment as a Nix flake: one Home Manager config for the MacBook and a portable NixOS VM (`devbox`) that runs on the desktop, the NAS or a VPS and joins the tailnet.
 
 ## Contents
 
 ```
 dotfiles/
-├── config/                  the dotfiles, one folder per tool
-│   ├── zsh/zshrc        → ~/.zshrc               (oh-my-zsh + powerlevel10k)
-│   ├── zsh/p10k.zsh     → ~/.p10k.zsh            (powerlevel10k prompt config)
-│   ├── git/config       → ~/.config/git/config   (identity, pull.rebase, gh credentials)
-│   ├── git/ignore       → ~/.config/git/ignore   (global gitignore)
-│   ├── nvim/            → ~/.config/nvim         (LazyVim-based neovim config)
-│   └── tmux/            → ~/.config/tmux         (tmux + tokyo-night theme)
-├── nix/                     how machines are built (see below)
-├── flake.nix
-└── install.sh               symlinks + dev tool installation, for devcontainers
+├── flake.nix                     outputs: homeConfigurations."jon@macbook",
+│                                          nixosConfigurations.{desktop,nas,vps,utm}
+├── config/                       the dotfiles, one folder per tool
+│   ├── zsh/zshrc             → ~/.zshrc               (oh-my-zsh + powerlevel10k)
+│   ├── zsh/p10k.zsh          → ~/.p10k.zsh            (powerlevel10k prompt config)
+│   ├── git/config            → ~/.config/git/config   (identity, pull.rebase, gh credentials)
+│   ├── git/ignore            → ~/.config/git/ignore   (global gitignore)
+│   ├── nvim/                 → ~/.config/nvim         (LazyVim-based neovim config)
+│   └── tmux/                 → ~/.config/tmux         (tmux + tokyo-night theme)
+└── nix/
+    ├── home/default.nix          Home Manager, shared: packages, links to config/
+    ├── home/darwin.nix           Mac only
+    ├── home/linux.nix            devbox only: t3code service, gcc
+    ├── modules/devbox.nix        NixOS: user, tailscale, ssh, docker, nix settings
+    ├── modules/disk.nix          one disko layout (boots on BIOS and UEFI)
+    └── hosts/                    hypervisor bits + disk device only
+        ├── hyperv.nix            desktop (Hyper-V Gen2)
+        ├── truenas.nix           NAS (TrueNAS VM)
+        ├── vps.nix               generic KVM VPS
+        └── utm.nix               UTM on the Mac, for testing (aarch64, tailnet name devbox-test)
 ```
 
-## Usage
+## How it fits together
 
-```bash
-git clone git@github.com:glitchassassin/dotfiles.git ~/dotfiles
-~/dotfiles/install.sh
-```
+- **Live links:** Home Manager links the files under `config/` into place (as shown above) from a checkout at `~/repos/dotfiles`, cloning it if it's missing. They aren't copied into the Nix store, so edits take effect immediately and show up in `git status`.
+- **zsh:** `zshrc` sources `~/.config/zsh/nix-env.zsh`, which Home Manager writes with the Nix store paths for oh-my-zsh and powerlevel10k.
+- **Machine-specific config** goes in files git doesn't track: `~/.zshrc.local` (sourced last) and `~/.gitconfig`. Git reads `~/.gitconfig` after the shared `~/.config/git/config`, and `git config --global` writes there. Home Manager creates it empty if it's missing.
+- **Versions:** agent CLIs (Claude Code, Codex, Antigravity `agy`, T3 Code `t3`) come from [llm-agents.nix](https://github.com/numtide/llm-agents.nix), which is updated daily. Python and Node are `python315` and `nodejs_latest` from nixpkgs-unstable. The `Update flake.lock` workflow opens a weekly PR to keep them current. To run it, turn on *Settings → Actions → Allow GitHub Actions to create pull requests*.
 
-`install.sh` creates symlinks for all config files and installs dev tools (neovim, fzf, lazygit, fd, Claude Code, tmux plugins).
+## Mac
+
+Standalone Home Manager (no nix-darwin).
+
+1. Install Nix: `curl -fsSL https://install.determinate.systems/nix | sh -s -- install`.
+2. Move Mac-only lines from `~/.zshrc` into `~/.zshrc.local`, and cut `~/.gitconfig` down to Mac-only settings like the VS Code difftool. Identity, `pull.rebase` and the gh credential helper now come from the shared config.
+3. Switch:
+
+   ```bash
+   nix run home-manager -- switch --flake ~/repos/dotfiles#jon@macbook -b backup
+   ```
+
+   `-b backup` renames any existing files Home Manager would replace (e.g. `~/.zshrc` → `~/.zshrc.backup`, and the existing `~/.config/git/ignore`) instead of refusing to run. After that, use `home-manager switch --flake ~/repos/dotfiles#jon@macbook`.
+
+Tools installed both through Homebrew and through Nix: whichever comes first in `PATH` wins, so `brew uninstall` the duplicates (neovim, tmux, lazygit, fd, ripgrep, fzf, gh, python@3.15, and the codex cask) once the Nix versions work.
 
 ## NixOS devbox
 
-The same config also builds a NixOS VM, `devbox`, that can run on any of these machines and joins the tailnet:
-
-```
-flake.nix                 nixosConfigurations: utm, desktop, nas, vps
-nix/
-├── modules/devbox.nix    everything shared: user, tailscale, ssh, docker, nix settings
-├── modules/disk.nix      one disko layout (boots on BIOS and UEFI)
-├── home/default.nix      Home Manager, shared by devbox + Mac: packages, links to the dotfiles here
-├── home/linux.nix        devbox only: t3code service, gcc
-├── home/darwin.nix       Mac only
-└── hosts/                hypervisor bits + disk device only
-    ├── hyperv.nix        desktop (Hyper-V Gen2)
-    ├── truenas.nix       NAS (TrueNAS VM)
-    ├── vps.nix           generic KVM VPS
-    └── utm.nix           UTM on the Mac, for testing (aarch64, tailnet name devbox-test)
-```
-
-Wherever Home Manager runs (devbox or Mac), the files under `config/` are linked into place, as shown above, from a checkout at `~/repos/dotfiles`. Home Manager clones it if it's missing, and edits show up in `git status` there. These are the same files `install.sh` uses in devcontainers.
-
-- **`zshrc`** sources `~/.config/zsh/nix-env.zsh` if it exists. Home Manager writes that file to point oh-my-zsh and powerlevel10k at the Nix copies; without it, `zshrc` uses `~/.oh-my-zsh` as before.
-- **Machine-specific config** goes in files git doesn't track: `~/.zshrc.local` (sourced last) and `~/.gitconfig`. Git reads `~/.gitconfig` after the shared `~/.config/git/config`, and `git config --global` writes there. Home Manager and `install.sh` create it empty if it's missing.
-
-Agent CLIs (Claude Code, Codex, Antigravity `agy`, T3 Code `t3`) come from [llm-agents.nix](https://github.com/numtide/llm-agents.nix), which is updated daily. Python and Node are `python315` and `nodejs_latest` from nixpkgs-unstable. The `Update flake.lock` workflow opens a weekly PR to keep them current. To run it, turn on *Settings → Actions → Allow GitHub Actions to create pull requests*.
-
 ### Install
 
-You need Nix on the machine you install from (`curl -fsSL https://install.determinate.systems/nix | sh -s -- install`).
+You need Nix on the machine you install from, e.g. the Mac (see above).
 
 1. **Create the VM.**
    - **Desktop (Hyper-V):** Generation 2, Secure Boot **off**, 4+ GB RAM, 64+ GB disk, Default Switch. Boot the [NixOS minimal ISO](https://nixos.org/download/#nixos-iso) (x86_64).
@@ -86,20 +86,6 @@ You need Nix on the machine you install from (`curl -fsSL https://install.determ
 On the box: `sudo nixos-rebuild switch --flake ~/repos/dotfiles#desktop` (use the host's name).
 
 From another machine: `nixos-rebuild switch --flake .#desktop --target-host jon@devbox --build-host jon@devbox --sudo`.
-
-### Mac
-
-1. Install Nix (see above).
-2. Move Mac-only lines from `~/.zshrc` into `~/.zshrc.local`, and cut `~/.gitconfig` down to Mac-only settings like the VS Code difftool. Identity, `pull.rebase` and the gh credential helper now come from the shared config.
-3. Switch:
-
-   ```bash
-   nix run home-manager -- switch --flake ~/repos/dotfiles#jon@macbook -b backup
-   ```
-
-   `-b backup` renames any existing files Home Manager would replace (e.g. `~/.zshrc` → `~/.zshrc.backup`, and the existing `~/.config/git/ignore`) instead of refusing to run. After that, use `home-manager switch --flake ~/repos/dotfiles#jon@macbook`.
-
-Tools installed both through Homebrew and through Nix: whichever comes first in `PATH` wins, so `brew uninstall` the duplicates (neovim, tmux, lazygit, fd, ripgrep, fzf, gh, python@3.15, and the codex cask) once the Nix versions work.
 
 ### Move to another machine
 
