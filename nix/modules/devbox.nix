@@ -77,7 +77,10 @@ in
     };
 
     # ── User ────────────────────────────────────────────────────────────────
-    programs.zsh.enable = true;
+    programs.zsh = {
+      enable = true;
+      enableGlobalCompInit = false; # oh-my-zsh runs compinit itself
+    };
 
     users.users.${user} = {
       isNormalUser = true;
@@ -113,7 +116,10 @@ in
       useGlobalPkgs = true;
       useUserPackages = true;
       extraSpecialArgs = { inherit inputs; };
-      users.${user} = import ../home.nix;
+      users.${user}.imports = [
+        ../home
+        ../home/linux.nix
+      ];
     };
 
     system.stateVersion = "26.05";

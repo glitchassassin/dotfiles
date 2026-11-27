@@ -1,3 +1,16 @@
 [user]
     name = Jon Winsley
     email = jon.winsley@gmail.com
+[pull]
+    rebase = true
+# Uses whichever gh is on PATH. Keeps `gh auth login` from writing a
+# machine-specific path into this (symlinked) file.
+[credential "https://github.com"]
+    helper =
+    helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+    helper =
+    helper = !gh auth git-credential
+# Machine-specific settings (not in git), e.g. the VS Code difftool on the Mac.
+[include]
+    path = ~/.gitconfig.local

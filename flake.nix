@@ -53,5 +53,19 @@
         nas = mkHost "x86_64-linux" ./nix/hosts/truenas.nix;
         vps = mkHost "x86_64-linux" ./nix/hosts/vps.nix;
       };
+
+      # Standalone Home Manager on the Mac:
+      #   home-manager switch --flake ~/repos/dotfiles#jon@macbook
+      homeConfigurations."jon@macbook" = inputs.home-manager.lib.homeManagerConfiguration {
+        pkgs = import nixpkgs {
+          system = "aarch64-darwin";
+          config.allowUnfree = true;
+        };
+        extraSpecialArgs = { inherit inputs; };
+        modules = [
+          ./nix/home
+          ./nix/home/darwin.nix
+        ];
+      };
     };
 }
