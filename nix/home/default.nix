@@ -1,6 +1,6 @@
 # Home Manager config shared by every machine (NixOS devbox and macOS).
 #
-# The dotfiles themselves (.zshrc, .p10k.zsh, .gitconfig, nvim/, tmux/) are
+# The dotfiles themselves (everything under config/) are
 # symlinked from a live checkout of this repo rather than copied into the Nix
 # store. Edits show up in `git status`, lazy.nvim can write lazy-lock.json,
 # and install.sh can keep using the same files in devcontainers.
@@ -54,12 +54,13 @@ in
     nix-direnv.enable = true; # per-project `use flake`; hooked up in .zshrc
   };
 
-  # ── Dotfiles from this repo ───────────────────────────────────────────────
-  home.file.".zshrc".source = link ".zshrc";
-  home.file.".p10k.zsh".source = link ".p10k.zsh";
-  home.file.".gitconfig".source = link ".gitconfig";
-  xdg.configFile."nvim".source = link "nvim";
-  xdg.configFile."tmux".source = link "tmux";
+  # ── Dotfiles from this repo (config/) ─────────────────────────────────────
+  home.file.".zshrc".source = link "config/zsh/zshrc";
+  home.file.".p10k.zsh".source = link "config/zsh/p10k.zsh";
+  xdg.configFile."git/config".source = link "config/git/config";
+  xdg.configFile."git/ignore".source = link "config/git/ignore";
+  xdg.configFile."nvim".source = link "config/nvim";
+  xdg.configFile."tmux".source = link "config/tmux";
 
   # .zshrc sources this when it exists. It points oh-my-zsh and powerlevel10k
   # at the Nix copies; without it .zshrc falls back to install.sh's ~/.oh-my-zsh.
@@ -85,6 +86,9 @@ in
         && run git -C ${dotfiles} remote set-url --push origin git@github.com:glitchassassin/dotfiles.git \
         || warnEcho "Couldn't clone dotfiles; zsh/nvim/tmux links stay dangling until it's cloned."
     fi
+    # Machine-local git config. Must exist, or `git config --global` (and
+    # `gh auth setup-git`) write into the shared, symlinked config instead.
+    [ -e $HOME/.gitconfig ] || run touch $HOME/.gitconfig
     if [ ! -d $HOME/.tmux/plugins/tpm ]; then
       run git clone https://github.com/tmux-plugins/tpm $HOME/.tmux/plugins/tpm \
         || warnEcho "Couldn't clone tpm."

@@ -46,13 +46,19 @@ fi
 
 # ── Symlinks ─────────────────────────────────────────────────────────────────
 
-mkdir -p ~/.config
+mkdir -p ~/.config/git
 
-ln -sf "$DOTFILES/.zshrc" ~/.zshrc
-ln -sf "$DOTFILES/.p10k.zsh" ~/.p10k.zsh
-ln -sf "$DOTFILES/.gitconfig" ~/.gitconfig
-ln -sf "$DOTFILES/nvim" ~/.config/nvim
-ln -sf "$DOTFILES/tmux" ~/.config/tmux
+ln -sf "$DOTFILES/config/zsh/zshrc" ~/.zshrc
+ln -sf "$DOTFILES/config/zsh/p10k.zsh" ~/.p10k.zsh
+ln -sf "$DOTFILES/config/git/config" ~/.config/git/config
+ln -sf "$DOTFILES/config/git/ignore" ~/.config/git/ignore
+ln -sfn "$DOTFILES/config/nvim" ~/.config/nvim
+ln -sfn "$DOTFILES/config/tmux" ~/.config/tmux
+
+# ~/.gitconfig is for this machine only. It must exist as a real file, or
+# `git config --global` writes into the shared config above instead.
+[ -L ~/.gitconfig ] && rm ~/.gitconfig  # link from an older install.sh
+touch ~/.gitconfig
 
 # ── Arch detection ────────────────────────────────────────────────────────────
 
