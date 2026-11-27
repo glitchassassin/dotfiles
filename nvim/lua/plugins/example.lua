@@ -8,12 +8,16 @@ return {
   -- change pyright config
   {
     "neovim/nvim-lspconfig",
+    -- opts will be merged with the parent spec
     opts = {
       servers = { pyright = { settings = { python = { analysis = { typeCheckingMode = "off" } } } } },
     },
   },
   {
     "christoomey/vim-tmux-navigator",
+    cond = function()
+      return vim.env.HERDR_PANE_ID == nil or vim.env.HERDR_PANE_ID == ""
+    end,
     cmd = {
       "TmuxNavigateLeft",
       "TmuxNavigateDown",
