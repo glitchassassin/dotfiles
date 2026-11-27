@@ -23,7 +23,8 @@ in
     agents.claude-code
     # Codex from nixpkgs: a few days behind, but llm-agents' build keeps its
     # 2.2 GiB Rust vendor dir as a runtime dependency (paths embedded in the
-    # binary). Switch back to agents.codex once that's fixed.
+    # binary). Switch back to agents.codex once that's fixed:
+    # https://github.com/numtide/llm-agents.nix/issues/12753
     codex
     agents.antigravity-cli # `agy`
 
