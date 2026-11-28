@@ -32,17 +32,24 @@
   outputs =
     { self, nixpkgs, ... }@inputs:
     let
+      # `name` is the nixosConfigurations attribute. Every host is called
+      # `devbox` on the network, so it's passed in for tools that need to
+      # find the right config (see devbox.configName).
       mkHost =
-        system: hostModule:
+        name:
+        { system, module }:
         nixpkgs.lib.nixosSystem {
           specialArgs = { inherit inputs; };
           modules = [
-            { nixpkgs.hostPlatform = system; }
+            {
+              nixpkgs.hostPlatform = system;
+              devbox.configName = name;
+            }
             inputs.disko.nixosModules.disko
             inputs.home-manager.nixosModules.home-manager
             ./nix/modules/devbox.nix
             ./nix/modules/disk.nix
-            hostModule
+            module
           ];
         };
 
@@ -69,11 +76,24 @@
         install = installer system;
       });
 
-      nixosConfigurations = {
-        utm = mkHost "aarch64-linux" ./nix/hosts/utm.nix; # testing on the Mac
-        desktop = mkHost "x86_64-linux" ./nix/hosts/hyperv.nix;
-        nas = mkHost "x86_64-linux" ./nix/hosts/truenas.nix;
-        vps = mkHost "x86_64-linux" ./nix/hosts/vps.nix;
+      nixosConfigurations = builtins.mapAttrs mkHost {
+        desktop = {
+          system = "x86_64-linux";
+          module = ./nix/hosts/hyperv.nix;
+        };
+        nas = {
+          system = "x86_64-linux";
+          module = ./nix/hosts/truenas.nix;
+        };
+        vps = {
+          system = "x86_64-linux";
+          module = ./nix/hosts/vps.nix;
+        };
+        # Testing on the Mac
+        utm = {
+          system = "aarch64-linux";
+          module = ./nix/hosts/utm.nix;
+        };
       };
 
       # Standalone Home Manager on the Mac:

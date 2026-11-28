@@ -76,7 +76,7 @@ The install runs inside the VM from the NixOS installer, so nothing needs to rea
 
 ### Update
 
-On the box: `sudo nixos-rebuild switch --flake ~/repos/dotfiles#desktop` (use the host's name).
+On the box: `nh os switch` (it shows what changed and runs sudo itself). It builds from `~/repos/dotfiles`, using the host's own config: every host is called `devbox`, so `NH_OS_FLAKE` names it (set from `devbox.configName`). `nh os boot`, `nh os test` and `nh os switch --update` (bump `flake.lock` first) work too. Old generations older than 14 days are pruned weekly by `nh clean`, keeping at least 5.
 
 From another machine: `nixos-rebuild switch --flake .#desktop --target-host jon@devbox --build-host jon@devbox --sudo`.
 

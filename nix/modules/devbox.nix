@@ -20,6 +20,16 @@ in
     '';
   };
 
+  options.devbox.configName = lib.mkOption {
+    type = lib.types.str;
+    example = "desktop";
+    description = ''
+      This host's attribute in the flake's nixosConfigurations. Set by
+      flake.nix. Needed because every host's hostname is `devbox`, so
+      nixos-rebuild/nh can't pick the config from the hostname.
+    '';
+  };
+
   config = {
     networking.hostName = lib.mkDefault "devbox";
     time.timeZone = "America/New_York";
@@ -38,13 +48,21 @@ in
           "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
         ];
       };
-      gc = {
-        automatic = true;
-        dates = "weekly";
-        options = "--delete-older-than 14d";
-      };
     };
     nixpkgs.config.allowUnfree = true;
+
+    # `nh os switch` (no arguments) rebuilds this host from the live checkout.
+    # nh also replaces nix.gc: it prunes old generations, then collects.
+    programs.nh = {
+      enable = true;
+      flake = "/home/${user}/repos/dotfiles";
+      clean = {
+        enable = true;
+        dates = "weekly";
+        extraArgs = "--keep-since 14d --keep 5";
+      };
+    };
+    environment.variables.NH_OS_FLAKE = "/home/${user}/repos/dotfiles#${config.devbox.configName}";
 
     # ── Networking ──────────────────────────────────────────────────────────
     services.tailscale = {
