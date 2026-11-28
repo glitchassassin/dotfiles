@@ -134,23 +134,12 @@ in
     ]
   );
 
-  # Clone the repo the links above point at, if it's missing. Non-fatal so a boot without network
-  # doesn't fail activation.
-  home.activation.cloneDotfiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    export PATH=${
-      lib.makeBinPath [
-        pkgs.git
-        pkgs.openssh
-      ]
-    }:$PATH
-    if [ ! -d ${dotfiles}/.git ]; then
-      run mkdir -p "$(dirname ${dotfiles})"
-      run git clone https://github.com/glitchassassin/dotfiles.git ${dotfiles} \
-        && run git -C ${dotfiles} remote set-url --push origin git@github.com:glitchassassin/dotfiles.git \
-        || warnEcho "Couldn't clone dotfiles; zsh/nvim/tmux links stay dangling until it's cloned."
-    fi
-    # Machine-local git config. Must exist, or `git config --global` (and
-    # `gh auth setup-git`) write into the shared, symlinked config instead.
+  # The repo itself isn't cloned here: the installer clones it on the devbox,
+  # moving machines copies /home, and on the Mac you switch from the checkout.
+  #
+  # Machine-local git config. Must exist, or `git config --global` (and
+  # `gh auth setup-git`) write into the shared, symlinked config instead.
+  home.activation.gitconfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     [ -e $HOME/.gitconfig ] || run touch $HOME/.gitconfig
   '';
 }

@@ -31,7 +31,7 @@ dotfiles/
 
 ## How it fits together
 
-- **Live links:** Home Manager links the files under `config/` into place (as shown above) from a checkout at `~/repos/dotfiles`, cloning it if it's missing. They aren't copied into the Nix store, so edits take effect immediately and show up in `git status`.
+- **Live links:** Home Manager links the files under `config/` into place (as shown above) from a checkout at `~/repos/dotfiles` (the devbox installer clones it there). They aren't copied into the Nix store, so edits take effect immediately and show up in `git status`.
 - **zsh:** Home Manager's `programs.zsh` generates `~/.zshrc`, `~/.zshenv` and `~/.zprofile` (oh-my-zsh with the git plugin, powerlevel10k, fzf and direnv hooks, instant prompt). Only the prompt config, `config/zsh/p10k.zsh`, is a live link; change anything else in `nix/home/default.nix` and switch.
 - **Machine-specific config** goes in files git doesn't track: `~/.zshrc.local` (sourced last), `~/.zshenv.local` and `~/.zprofile.local` (sourced from the generated `~/.zshenv`/`~/.zprofile`), and `~/.gitconfig`. Git reads `~/.gitconfig` after the shared `~/.config/git/config`, and `git config --global` writes there. Home Manager creates it empty if it's missing.
 - **Versions:** agent CLIs (Claude Code, Codex, Antigravity `agy`, T3 Code `t3`) come from [llm-agents.nix](https://github.com/numtide/llm-agents.nix), which is updated daily. Python and Node are `python315` and `nodejs_latest` from nixpkgs-unstable. The `Update flake.lock` workflow opens a weekly PR to keep them current. To run it, turn on *Settings → Actions → Allow GitHub Actions to create pull requests*.
