@@ -6,7 +6,7 @@ My dev environment as a Nix flake: one Home Manager config for the MacBook and a
 
 ```
 dotfiles/
-├── flake.nix                     outputs: homeConfigurations."jon@macbook",
+├── flake.nix                     outputs: homeConfigurations.jon (the Mac),
 │                                          nixosConfigurations.{desktop,nas,vps,utm},
 │                                          packages.<linux>.install
 ├── config/                       the dotfiles, one folder per tool
@@ -45,10 +45,10 @@ Standalone Home Manager (no nix-darwin).
 3. Switch:
 
    ```bash
-   nix run home-manager -- switch --flake ~/repos/dotfiles#jon@macbook -b backup
+   nix run home-manager -- switch --flake ~/repos/dotfiles -b backup
    ```
 
-   `-b backup` renames any existing files Home Manager would replace (e.g. `~/.zshrc` → `~/.zshrc.backup`, likewise `~/.zshenv`, `~/.zprofile` and `~/.config/git/ignore`) instead of refusing to run. After that, use `home-manager switch --flake ~/repos/dotfiles#jon@macbook`.
+   `-b backup` renames any existing files Home Manager would replace (e.g. `~/.zshrc` → `~/.zshrc.backup`, likewise `~/.zshenv`, `~/.zprofile` and `~/.config/git/ignore`) instead of refusing to run. After that, use `home-manager switch --flake ~/repos/dotfiles`. It picks `homeConfigurations.jon` from your username.
 
 Tools installed both through Homebrew and through Nix: whichever comes first in `PATH` wins, so `brew uninstall` the duplicates (neovim, tmux, lazygit, fd, ripgrep, fzf, gh, python@3.15, and the codex cask) once the Nix versions work.
 

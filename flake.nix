@@ -96,9 +96,10 @@
         };
       };
 
-      # Standalone Home Manager on the Mac:
-      #   home-manager switch --flake ~/repos/dotfiles#jon@macbook
-      homeConfigurations."jon@macbook" = inputs.home-manager.lib.homeManagerConfiguration {
+      # Standalone Home Manager on the Mac. Named after the user, so a bare
+      #   home-manager switch --flake ~/repos/dotfiles
+      # finds it (Home Manager tries $USER@hostname, then $USER).
+      homeConfigurations.jon = inputs.home-manager.lib.homeManagerConfiguration {
         pkgs = import nixpkgs {
           system = "aarch64-darwin";
           config.allowUnfree = true;
