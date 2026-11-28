@@ -40,7 +40,6 @@ in
     lazygit
     fd
     ripgrep
-    fzf
     gh
     git
     jq
@@ -52,25 +51,76 @@ in
 
   home.sessionVariables.EDITOR = "nvim";
 
+  # ── zsh ───────────────────────────────────────────────────────────────────
+  # Home Manager generates ~/.zshrc, ~/.zshenv and ~/.zprofile. Init order in
+  # the generated ~/.zshrc (initContent's mkOrder): instant prompt (500),
+  # oh-my-zsh (800), powerlevel10k (900), fzf (910), direnv (1000), aliases
+  # (1100), then the p10k config and ~/.zshrc.local (1500).
+  programs.zsh = {
+    enable = true;
+    # oh-my-zsh runs compinit, so Home Manager skips its own; NixOS's global
+    # one is off too (programs.zsh.enableGlobalCompInit in devbox.nix).
+    oh-my-zsh = {
+      enable = true;
+      plugins = [ "git" ];
+    };
+    plugins = [
+      {
+        name = "powerlevel10k";
+        src = pkgs.zsh-powerlevel10k;
+        file = "share/zsh-powerlevel10k/powerlevel10k.zsh-theme";
+      }
+    ];
+    shellAliases.tmux = "tmux -2";
+    # Home Manager sets history options after oh-my-zsh, so restate
+    # oh-my-zsh's (timestamps, 50k lines in memory) instead of HM's defaults.
+    history = {
+      size = 50000;
+      save = 10000;
+      extended = true;
+      expireDuplicatesFirst = true;
+    };
+
+    initContent = lib.mkMerge [
+      (lib.mkOrder 500 ''
+        # direnv's output has to come before p10k's instant prompt.
+        emulate zsh -c "$(${lib.getExe config.programs.direnv.package} export zsh)"
+
+        # Powerlevel10k instant prompt. Should stay close to the top.
+        if [[ -r "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh" ]]; then
+          source "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh"
+        fi
+      '')
+      (lib.mkOrder 1500 ''
+        [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+        # Machine-specific config (not in git)
+        [[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local
+      '')
+    ];
+    # Home Manager owns ~/.zshenv and ~/.zprofile too; these are their local
+    # counterparts.
+    envExtra = "[[ ! -f ~/.zshenv.local ]] || source ~/.zshenv.local";
+    profileExtra = "[[ ! -f ~/.zprofile.local ]] || source ~/.zprofile.local";
+  };
+
+  programs.fzf = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
   programs.direnv = {
     enable = true;
-    nix-direnv.enable = true; # per-project `use flake`; hooked up in .zshrc
+    enableZshIntegration = true;
+    nix-direnv.enable = true; # per-project `use flake`
   };
 
   # ── Dotfiles from this repo (config/) ─────────────────────────────────────
-  home.file.".zshrc".source = link "config/zsh/zshrc";
   home.file.".p10k.zsh".source = link "config/zsh/p10k.zsh";
   xdg.configFile."git/config".source = link "config/git/config";
   xdg.configFile."git/ignore".source = link "config/git/ignore";
   xdg.configFile."nvim".source = link "config/nvim";
   xdg.configFile."tmux".source = link "config/tmux";
-
-  # Sourced by config/zsh/zshrc, which can't contain Nix store paths itself.
-  xdg.configFile."zsh/nix-env.zsh".text = ''
-    export DOTFILES_OMZ=${pkgs.oh-my-zsh}/share/oh-my-zsh
-    export DOTFILES_P10K=${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
-    source ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh
-  '';
 
   # Clone the repo the links above point at, plus tpm.
   # Both are skipped if already present. Non-fatal so a boot without network
