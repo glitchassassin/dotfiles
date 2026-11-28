@@ -30,7 +30,7 @@
   };
 
   outputs =
-    { nixpkgs, ... }@inputs:
+    { self, nixpkgs, ... }@inputs:
     let
       mkHost =
         system: hostModule:
@@ -45,8 +45,30 @@
             hostModule
           ];
         };
+
+      # The installer runs on the ISO's own architecture and offers the hosts
+      # built for it.
+      installer =
+        system:
+        import ./nix/install.nix {
+          inherit self;
+          pkgs = nixpkgs.legacyPackages.${system};
+          hosts = nixpkgs.lib.filterAttrs (
+            _: host: host.pkgs.stdenv.hostPlatform.system == system
+          ) self.nixosConfigurations;
+        };
+      linuxSystems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
     in
     {
+      # From the NixOS installer ISO (see README):
+      #   sudo nix run github:glitchassassin/dotfiles#install -- desktop
+      packages = nixpkgs.lib.genAttrs linuxSystems (system: {
+        install = installer system;
+      });
+
       nixosConfigurations = {
         utm = mkHost "aarch64-linux" ./nix/hosts/utm.nix; # testing on the Mac
         desktop = mkHost "x86_64-linux" ./nix/hosts/hyperv.nix;

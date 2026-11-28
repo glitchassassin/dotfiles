@@ -15,8 +15,8 @@ in
     type = lib.types.bool;
     default = false;
     description = ''
-      Open SSH on non-tailnet interfaces. Useful on a home LAN for the first
-      install or if Tailscale breaks; leave off on a public VPS.
+      Open SSH on non-tailnet interfaces: a way back in on a home LAN if
+      Tailscale breaks. Leave off on a public VPS.
     '';
   };
 
@@ -50,15 +50,14 @@ in
     services.tailscale = {
       enable = true;
       openFirewall = true;
-      # Copied onto the disk at install time (see README); never committed.
-      # Only used for the first login: after that tailscaled keeps its state.
-      authKeyFile = "/var/lib/devbox/tailscale-authkey";
-      extraUpFlags = [
+      # No auth key here: `nix run .#install` logs in from the installer and
+      # leaves tailscaled's state on the new disk, so the box comes up already
+      # on the tailnet. These are reapplied on every boot.
+      extraSetFlags = [
         "--ssh"
         "--hostname=${config.networking.hostName}"
+        "--operator=${user}" # lets t3 configure `tailscale serve` without root
       ];
-      # Lets t3 configure `tailscale serve` without root.
-      extraSetFlags = [ "--operator=${user}" ];
     };
 
     networking.firewall = {
@@ -84,6 +83,7 @@ in
 
     users.users.${user} = {
       isNormalUser = true;
+      uid = 1000; # the installer creates /home/jon before this user exists
       extraGroups = [
         "wheel"
         "docker"
@@ -100,8 +100,6 @@ in
     # Needed for unattended `nixos-rebuild --target-host --sudo`. The docker
     # group is root-equivalent anyway, so this doesn't widen access much.
     security.sudo.wheelNeedsPassword = false;
-
-    systemd.tmpfiles.rules = [ "d /var/lib/devbox 0700 root root -" ];
 
     # ── Dev services ────────────────────────────────────────────────────────
     virtualisation.docker = {

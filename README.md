@@ -7,7 +7,8 @@ My dev environment as a Nix flake: one Home Manager config for the MacBook and a
 ```
 dotfiles/
 ├── flake.nix                     outputs: homeConfigurations."jon@macbook",
-│                                          nixosConfigurations.{desktop,nas,vps,utm}
+│                                          nixosConfigurations.{desktop,nas,vps,utm},
+│                                          packages.<linux>.install
 ├── config/                       the dotfiles, one folder per tool
 │   ├── zsh/zshrc             → ~/.zshrc               (oh-my-zsh + powerlevel10k)
 │   ├── zsh/p10k.zsh          → ~/.p10k.zsh            (powerlevel10k prompt config)
@@ -16,6 +17,7 @@ dotfiles/
 │   ├── nvim/                 → ~/.config/nvim         (LazyVim-based neovim config)
 │   └── tmux/                 → ~/.config/tmux         (tmux + tokyo-night theme)
 └── nix/
+    ├── install.nix               the installer you run from the NixOS ISO
     ├── home/default.nix          Home Manager, shared: packages, links to config/
     ├── home/darwin.nix           Mac only
     ├── home/linux.nix            devbox only: t3code service, gcc
@@ -55,31 +57,23 @@ Tools installed both through Homebrew and through Nix: whichever comes first in 
 
 ### Install
 
-You need Nix on the machine you install from, e.g. the Mac (see above).
+The install runs inside the VM from the NixOS installer, so nothing needs to reach the VM over the network: the box joins the tailnet itself.
 
-1. **Create the VM.**
-   - **Desktop (Hyper-V):** Generation 2, Secure Boot **off**, 4+ GB RAM, 64+ GB disk, Default Switch. Boot the [NixOS minimal ISO](https://nixos.org/download/#nixos-iso) (x86_64).
-   - **NAS (TrueNAS):** VirtIO disk and NIC, UEFI. Boot the same x86_64 ISO.
-   - **VPS:** Any KVM provider. No ISO needed: nixos-anywhere replaces whatever image the provider installed. Check the disk name with `lsblk` and fix `nix/hosts/vps.nix` if it isn't `/dev/sda`.
-   - **UTM:** QEMU backend, aarch64 ISO.
-
-   In the ISO, run `passwd` to set a temporary root password and note the IP (`ip a`).
-2. **Make a Tailscale auth key** in the admin console, tagged (e.g. `tag:devbox`) and pre-approved. Tagged nodes don't hit key expiry.
-3. **Install** from this repo, putting the auth key onto the new disk without committing it:
+1. **Create the VM** and boot the [NixOS minimal ISO](https://nixos.org/download/#nixos-iso) in it. Give it 8+ GB RAM while installing (the installer runs from RAM) and 64+ GB disk.
+   - **Desktop (Hyper-V):** Generation 2, Secure Boot **off**, x86_64 ISO.
+   - **NAS (TrueNAS):** VirtIO disk and NIC, UEFI, x86_64 ISO.
+   - **VPS:** boot the provider's NixOS ISO (or upload one) and use its web console. Check the disk name with `lsblk` and fix `nix/hosts/vps.nix` if it isn't `/dev/sda`.
+   - **Local test (UTM/QEMU on the Mac):** aarch64 ISO, host `utm`.
+2. **Run the installer** in the VM's console:
 
    ```bash
-   extra=$(mktemp -d)
-   install -d -m 700 "$extra/var/lib/devbox"
-   install -m 600 /dev/stdin "$extra/var/lib/devbox/tailscale-authkey" <<< 'tskey-auth-...'
-
-   nix run github:nix-community/nixos-anywhere -- \
-     --flake .#desktop --build-on remote --extra-files "$extra" root@<vm-ip>
-
-   rm -rf "$extra"
+   sudo nix --extra-experimental-features 'nix-command flakes' \
+     run github:glitchassassin/dotfiles#install -- desktop
    ```
 
-   This **erases** the disk named in the host file. `--build-on remote` builds on the target, so a Mac works as the install machine.
-4. **Sign in** once the box is up: `ssh jon@devbox` (over the tailnet), then `gh auth login`, `claude auth login`, `codex login`, `agy` and `t3 pair`. In tmux, press `prefix + I` to install the tmux plugins.
+   Use the host's name (`desktop`, `nas`, `vps`, `utm`), and `github:glitchassassin/dotfiles/<branch>#install` to install from a branch. It asks before erasing the disk named in the host file, installs NixOS, clones this repo into `~/repos/dotfiles`, then prints a QR code: scan it to add the box to your tailnet. To use an auth key instead (e.g. a tagged one), run it with `TS_AUTHKEY=tskey-auth-...` after `sudo`.
+3. **Remove the ISO and reboot.** The box comes up on the tailnet as `devbox`. A QR login makes it your own node, so turn off its key expiry in the Tailscale admin console (tagged auth-key nodes don't expire).
+4. **Sign in** to everything: `ssh jon@devbox`, then `gh auth login`, `claude auth login`, `codex login`, `agy` and `t3 pair`. In tmux, press `prefix + I` to install the tmux plugins.
 
 ### Update
 
