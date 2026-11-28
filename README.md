@@ -41,7 +41,7 @@ dotfiles/
 Standalone Home Manager (no nix-darwin).
 
 1. Install Nix: `curl -fsSL https://install.determinate.systems/nix | sh -s -- install`.
-2. Move Mac-only lines from `~/.zshrc`, `~/.zshenv` and `~/.zprofile` into `~/.zshrc.local`, `~/.zshenv.local` and `~/.zprofile.local` (Home Manager replaces all three, so things like `brew shellenv` in `~/.zprofile` need to move), and cut `~/.gitconfig` down to Mac-only settings like the VS Code difftool. Identity, `pull.rebase` and the gh credential helper now come from the shared config.
+2. Check your current `~/.zshrc`, `~/.zshenv` and `~/.zprofile` against `nix/home/darwin.nix`, which has the Mac's shell setup: Homebrew, the Android SDK and Java, PATH entries for tools installed outside Nix, and per-repo Node versions. Home Manager replaces all three files, so move anything that's missing into `~/.zshrc.local`, `~/.zshenv.local` or `~/.zprofile.local`. Cut `~/.gitconfig` down to settings for this machine only: identity, `pull.rebase`, the gh credential helper and the VS Code difftool come from the shared config.
 3. Switch:
 
    ```bash
@@ -50,7 +50,13 @@ Standalone Home Manager (no nix-darwin).
 
    `-b backup` renames any existing files Home Manager would replace (e.g. `~/.zshrc` → `~/.zshrc.backup`, likewise `~/.zshenv`, `~/.zprofile` and `~/.config/git/ignore`) instead of refusing to run. After that, use `home-manager switch --flake ~/repos/dotfiles`. It picks `homeConfigurations.jon` from your username.
 
-Tools installed both through Homebrew and through Nix: whichever comes first in `PATH` wins, so `brew uninstall` the duplicates (neovim, tmux, lazygit, fd, ripgrep, fzf, gh, python@3.15, and the codex cask) once the Nix versions work.
+Tools installed both through Homebrew and through Nix: whichever comes first in `PATH` wins, so `brew uninstall` the duplicates (neovim, tmux, lazygit, fd, ripgrep, fzf, gh and the codex cask) once the Nix versions work. Leave Homebrew's Pythons alone while other formulae need them (`brew uses --installed python@3.15`).
+
+Python and Node on the Mac:
+
+- `python3` and `node` are Nix's. pyenv isn't loaded any more: for a project that pins Python in `.python-version`, `uv sync` and `uv run` fetch that version.
+- In a repo with an `.nvmrc`, `.node-version` or a `nodejs` line in `.tool-versions`, `cd` switches to that Node through Homebrew's nvm, and back to Nix's when you leave. If the version isn't installed, it says which `nvm install` to run.
+- `npm i -g` can't write to Nix's Node: use `pnpm add -g` (installs to `~/Library/pnpm`) or `npx`.
 
 ## NixOS devbox
 

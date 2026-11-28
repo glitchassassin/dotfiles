@@ -55,7 +55,8 @@ in
   # Home Manager generates ~/.zshrc, ~/.zshenv and ~/.zprofile. Init order in
   # the generated ~/.zshrc (initContent's mkOrder): instant prompt (500),
   # oh-my-zsh (800), powerlevel10k (900), fzf (910), direnv (1000), aliases
-  # (1100), then the p10k config and ~/.zshrc.local (1500).
+  # (1100), the Mac's setup in darwin.nix (1400), then the p10k config and
+  # ~/.zshrc.local (1500).
   programs.zsh = {
     enable = true;
     # oh-my-zsh runs compinit, so Home Manager skips its own; NixOS's global
