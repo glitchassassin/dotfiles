@@ -5,6 +5,4 @@
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
   services.qemuGuest.enable = true;
   devbox.disk = "/dev/sda";
-  # Public internet: SSH only over the tailnet (Tailscale SSH or tailscale0).
-  devbox.lanSsh = false;
 }

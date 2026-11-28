@@ -4,7 +4,6 @@
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
   services.qemuGuest.enable = true;
   devbox.disk = "/dev/vda";
-  devbox.lanSsh = true;
 
   # A different tailnet name so it can run alongside the real devbox.
   networking.hostName = "devbox-test";

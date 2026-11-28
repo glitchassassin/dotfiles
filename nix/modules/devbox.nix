@@ -1,5 +1,5 @@
 # Everything that is the same on every host. Host files only describe the
-# hypervisor, the disk device, and whether SSH is reachable off the tailnet.
+# hypervisor and the disk device.
 {
   config,
   lib,
@@ -11,15 +11,6 @@ let
   user = "jon";
 in
 {
-  options.devbox.lanSsh = lib.mkOption {
-    type = lib.types.bool;
-    default = false;
-    description = ''
-      Open SSH on non-tailnet interfaces: a way back in on a home LAN if
-      Tailscale breaks. Leave off on a public VPS.
-    '';
-  };
-
   options.devbox.configName = lib.mkOption {
     type = lib.types.str;
     example = "desktop";
@@ -83,9 +74,11 @@ in
       trustedInterfaces = [ "tailscale0" ];
     };
 
+    # Reachable only over the tailnet (tailscale0 is trusted above). If
+    # Tailscale breaks, log in at the VM console with jon's password.
     services.openssh = {
       enable = true;
-      openFirewall = config.devbox.lanSsh;
+      openFirewall = false;
       settings = {
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
