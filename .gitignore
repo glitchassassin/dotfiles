@@ -1,4 +1,5 @@
-# tmux plugins (managed by tpm)
+# Leftover tpm plugin checkout from before Home Manager (the Mac still has
+# one); nothing loads it now. Drop this once that folder is deleted.
 config/tmux/plugins/
 
 # neovim debug/test artifacts

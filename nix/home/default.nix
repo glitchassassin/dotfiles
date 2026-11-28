@@ -122,8 +122,19 @@ in
   xdg.configFile."nvim".source = link "config/nvim";
   xdg.configFile."tmux".source = link "config/tmux";
 
-  # Clone the repo the links above point at, plus tpm.
-  # Both are skipped if already present. Non-fatal so a boot without network
+  # tmux plugins from nixpkgs, loaded by the last line of config/tmux/tmux.conf.
+  # A separate generated file (rather than programs.tmux, which would generate
+  # tmux.conf itself) keeps tmux.conf a plain, live-linked file.
+  xdg.dataFile."tmux/plugins.conf".text = lib.concatMapStrings (plugin: "run-shell ${plugin.rtp}\n") (
+    with pkgs.tmuxPlugins;
+    [
+      sensible
+      vim-tmux-navigator
+      yank
+    ]
+  );
+
+  # Clone the repo the links above point at, if it's missing. Non-fatal so a boot without network
   # doesn't fail activation.
   home.activation.cloneDotfiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     export PATH=${
@@ -141,9 +152,5 @@ in
     # Machine-local git config. Must exist, or `git config --global` (and
     # `gh auth setup-git`) write into the shared, symlinked config instead.
     [ -e $HOME/.gitconfig ] || run touch $HOME/.gitconfig
-    if [ ! -d $HOME/.tmux/plugins/tpm ]; then
-      run git clone https://github.com/tmux-plugins/tpm $HOME/.tmux/plugins/tpm \
-        || warnEcho "Couldn't clone tpm."
-    fi
   '';
 }

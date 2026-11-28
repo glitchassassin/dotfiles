@@ -3,7 +3,7 @@
 #
 #   1. partitions and formats the disk (disko), after asking
 #   2. installs NixOS, building straight onto the new disk
-#   3. sets jon's console password, clones these dotfiles and tpm into /home/jon
+#   3. sets jon's console password, clones these dotfiles into /home/jon
 #   4. logs the new box into Tailscale (QR code, or $TS_AUTHKEY), keeping the
 #      node's state on the new disk so it boots already on the tailnet
 {
@@ -94,10 +94,9 @@ pkgs.writeShellApplication {
     url=https://github.com/${repo}.git
     branch=$(git ls-remote --heads "$url" | awk -v rev=${lib.escapeShellArg rev} \
       '$1 == rev { sub("refs/heads/", "", $2); print $2; exit }')
-    mkdir -p "$home/repos" "$home/.tmux/plugins"
+    mkdir -p "$home/repos"
     git clone ''${branch:+--branch "$branch"} "$url" "$home/repos/dotfiles"
     git -C "$home/repos/dotfiles" remote set-url --push origin git@github.com:${repo}.git
-    git clone https://github.com/tmux-plugins/tpm "$home/.tmux/plugins/tpm"
     chown -R 1000:100 "$home" # jon:users (uid pinned in devbox.nix)
 
     step "Logging $hostname into Tailscale"

@@ -14,7 +14,7 @@ dotfiles/
 │   ├── git/config            → ~/.config/git/config   (identity, pull.rebase, gh credentials)
 │   ├── git/ignore            → ~/.config/git/ignore   (global gitignore)
 │   ├── nvim/                 → ~/.config/nvim         (LazyVim-based neovim config)
-│   └── tmux/                 → ~/.config/tmux         (tmux + tokyo-night theme)
+│   └── tmux/                 → ~/.config/tmux         (tmux, tokyo-night status line)
 └── nix/
     ├── install.nix               the installer you run from the NixOS ISO
     ├── home/default.nix          Home Manager, shared: packages, zsh, links to config/
@@ -72,7 +72,7 @@ The install runs inside the VM from the NixOS installer, so nothing needs to rea
 
    Use the host's name (`desktop`, `nas`, `vps`, `utm`), and `github:glitchassassin/dotfiles/<branch>#install` to install from a branch. It asks before erasing the disk named in the host file, installs NixOS, asks for a password for `jon` (console login only; SSH stays key-only), clones this repo into `~/repos/dotfiles`, then prints a QR code: scan it to add the box to your tailnet. To use an auth key instead (e.g. a tagged one), run it with `TS_AUTHKEY=tskey-auth-...` after `sudo`.
 3. **Remove the ISO and reboot.** The box comes up on the tailnet as `devbox`. A QR login makes it your own node, so turn off its key expiry in the Tailscale admin console (tagged auth-key nodes don't expire).
-4. **Sign in** to everything: `ssh jon@devbox`, then `gh auth login`, `claude auth login`, `codex login`, `agy` and `t3 pair`. In tmux, press `prefix + I` to install the tmux plugins.
+4. **Sign in** to everything: `ssh jon@devbox`, then `gh auth login`, `claude auth login`, `codex login`, `agy` and `t3 pair`.
 
 ### Update
 
@@ -97,5 +97,5 @@ The OS is fully described by the flake. Only `/home` holds state.
   - vim-tmux-navigator
   - Language support: Python, TypeScript, JSON, Markdown, YAML
   - OSC52 clipboard (copy-only, for terminal/SSH use)
-- **Terminal multiplexer**: tmux with tokyo-night theme + vim-tmux-navigator
+- **Terminal multiplexer**: tmux with a tokyo-night status line; tmux-sensible, vim-tmux-navigator and tmux-yank from nixpkgs
 - **Tools**: neovim, fzf, lazygit, fd, ripgrep, Claude Code
