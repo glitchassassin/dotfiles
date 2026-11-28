@@ -71,7 +71,7 @@ The install runs inside the VM from the NixOS installer, so nothing needs to rea
      run github:glitchassassin/dotfiles#install -- desktop
    ```
 
-   Use the host's name (`desktop`, `nas`, `vps`, `utm`), and `github:glitchassassin/dotfiles/<branch>#install` to install from a branch. It asks before erasing the disk named in the host file, installs NixOS, clones this repo into `~/repos/dotfiles`, then prints a QR code: scan it to add the box to your tailnet. To use an auth key instead (e.g. a tagged one), run it with `TS_AUTHKEY=tskey-auth-...` after `sudo`.
+   Use the host's name (`desktop`, `nas`, `vps`, `utm`), and `github:glitchassassin/dotfiles/<branch>#install` to install from a branch. It asks before erasing the disk named in the host file, installs NixOS, asks for a password for `jon` (console login only; SSH stays key-only), clones this repo into `~/repos/dotfiles`, then prints a QR code: scan it to add the box to your tailnet. To use an auth key instead (e.g. a tagged one), run it with `TS_AUTHKEY=tskey-auth-...` after `sudo`.
 3. **Remove the ISO and reboot.** The box comes up on the tailnet as `devbox`. A QR login makes it your own node, so turn off its key expiry in the Tailscale admin console (tagged auth-key nodes don't expire).
 4. **Sign in** to everything: `ssh jon@devbox`, then `gh auth login`, `claude auth login`, `codex login`, `agy` and `t3 pair`. In tmux, press `prefix + I` to install the tmux plugins.
 

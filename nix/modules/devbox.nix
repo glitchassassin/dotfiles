@@ -84,6 +84,8 @@ in
     users.users.${user} = {
       isNormalUser = true;
       uid = 1000; # the installer creates /home/jon before this user exists
+      # No password here: the installer asks for one and it lives in
+      # /etc/shadow (users.mutableUsers), for console login only.
       extraGroups = [
         "wheel"
         "docker"

@@ -3,7 +3,7 @@
 #
 #   1. partitions and formats the disk (disko), after asking
 #   2. installs NixOS, building straight onto the new disk
-#   3. clones these dotfiles and tpm into /home/jon
+#   3. sets jon's console password, clones these dotfiles and tpm into /home/jon
 #   4. logs the new box into Tailscale (QR code, or $TS_AUTHKEY), keeping the
 #      node's state on the new disk so it boots already on the tailnet
 {
@@ -80,6 +80,12 @@ pkgs.writeShellApplication {
     nixos-install --flake "$flake#$host" --no-root-passwd --no-channel-copy \
       --option extra-substituters https://cache.numtide.com \
       --option extra-trusted-public-keys niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
+
+    step "Setting jon's password"
+    echo "Used for console login and as a fallback; SSH stays key-only."
+    until nixos-enter --root /mnt -c '/nix/var/nix/profiles/system/sw/bin/passwd jon'; do
+      echo "Try again."
+    done
 
     step "Cloning dotfiles into /home/jon"
     # Done here because the box may not have network yet when Home Manager
