@@ -32,7 +32,7 @@ dotfiles/
 ## How it fits together
 
 - **Live links:** Home Manager links the files under `config/` into place (as shown above) from a checkout at `~/repos/dotfiles` (the devbox installer clones it there). They aren't copied into the Nix store, so edits take effect immediately and show up in `git status`.
-- **zsh:** Home Manager's `programs.zsh` generates `~/.zshrc`, `~/.zshenv` and `~/.zprofile` (oh-my-zsh with the git plugin, powerlevel10k, fzf and direnv hooks, instant prompt). Only the prompt config, `config/zsh/p10k.zsh`, is a live link; change anything else in `nix/home/default.nix` and switch.
+- **zsh:** Home Manager's `programs.zsh` generates `~/.zshrc`, `~/.zshenv` and `~/.zprofile` (powerlevel10k with instant prompt, completion, fzf and direnv hooks). Only the prompt config, `config/zsh/p10k.zsh`, is a live link; change anything else in `nix/home/default.nix` and switch.
 - **Machine-specific config** goes in files git doesn't track: `~/.zshrc.local` (sourced last), `~/.zshenv.local` and `~/.zprofile.local` (sourced from the generated `~/.zshenv`/`~/.zprofile`), and `~/.gitconfig`. Git reads `~/.gitconfig` after the shared `~/.config/git/config`, and `git config --global` writes there. Home Manager creates it empty if it's missing.
 - **Versions:** agent CLIs (Claude Code, Codex, Antigravity `agy`, T3 Code `t3`) come from [llm-agents.nix](https://github.com/numtide/llm-agents.nix), which is updated daily. Python and Node are `python315` and `nodejs_latest` from nixpkgs-unstable. The `Update flake.lock` workflow opens a weekly PR to keep them current. To run it, turn on *Settings → Actions → Allow GitHub Actions to create pull requests*.
 
@@ -41,7 +41,7 @@ dotfiles/
 Standalone Home Manager (no nix-darwin).
 
 1. Install Nix: `curl -fsSL https://install.determinate.systems/nix | sh -s -- install`.
-2. Check your current `~/.zshrc`, `~/.zshenv` and `~/.zprofile` against `nix/home/darwin.nix`, which has the Mac's shell setup: Homebrew, the Android SDK and Java, PATH entries for tools installed outside Nix, and per-repo Node versions. Home Manager replaces all three files, so move anything that's missing into `~/.zshrc.local`, `~/.zshenv.local` or `~/.zprofile.local`. Cut `~/.gitconfig` down to settings for this machine only: identity, `pull.rebase`, the gh credential helper and the VS Code difftool come from the shared config.
+2. Check your current `~/.zshrc`, `~/.zshenv` and `~/.zprofile` against `nix/home/darwin.nix`, which has the Mac's shell setup: Homebrew, the Android SDK and Java, PATH entries for tools installed outside Nix, and per-repo Node versions (mise). Home Manager replaces all three files, so move anything that's missing into `~/.zshrc.local`, `~/.zshenv.local` or `~/.zprofile.local`. Cut `~/.gitconfig` down to settings for this machine only: identity, `pull.rebase` and the gh credential helper come from the shared config.
 3. Switch:
 
    ```bash
@@ -55,8 +55,8 @@ Tools installed both through Homebrew and through Nix: whichever comes first in 
 Python and Node on the Mac:
 
 - `python3` and `node` are Nix's. pyenv isn't loaded any more: for a project that pins Python in `.python-version`, `uv sync` and `uv run` fetch that version.
-- In a repo with an `.nvmrc`, `.node-version` or a `nodejs` line in `.tool-versions`, `cd` switches to that Node through Homebrew's nvm, and back to Nix's when you leave. If the version isn't installed, it says which `nvm install` to run.
-- `npm i -g` can't write to Nix's Node: use `pnpm add -g` (installs to `~/Library/pnpm`) or `npx`.
+- In a repo with an `.nvmrc`, `.node-version`, a `nodejs` line in `.tool-versions` or a `mise.toml`, `cd` switches to that Node through mise, and back to Nix's when you leave. If the version isn't installed, mise warns that it's missing: run `mise install`. Homebrew's nvm isn't used any more (`brew uninstall nvm`, and `~/.nvm` can go).
+- `npm i -g` can't write to Nix's Node: use `pnpm add -g` (installs to `~/Library/pnpm`) or `npx`. It does work inside a repo on a mise-installed Node.
 
 ## NixOS devbox
 
@@ -96,7 +96,7 @@ The OS is fully described by the flake. Only `/home` holds state.
 
 ## Stack
 
-- **Shell**: zsh + oh-my-zsh + powerlevel10k (lean 8-color theme)
+- **Shell**: zsh + powerlevel10k (lean 8-color theme)
 - **Editor**: neovim via [LazyVim](https://lazyvim.org) with:
   - tokyonight-night colorscheme
   - claudecode.nvim (Claude Code integration)

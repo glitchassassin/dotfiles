@@ -55,9 +55,7 @@
     anaconda                # conda environment (https://conda.io/)
     pyenv                   # python environment (https://github.com/pyenv/pyenv)
     goenv                   # go environment (https://github.com/syndbg/goenv)
-    nodenv                  # node.js version from nodenv (https://github.com/nodenv/nodenv)
-    nvm                     # node.js version from nvm (https://github.com/nvm-sh/nvm)
-    nodeenv                 # node.js environment (https://github.com/ekalinin/nodeenv)
+    mise_node               # node.js version, when mise has switched it (below)
     # node_version          # node.js version
     # go_version            # go version (https://golang.org)
     # rust_version          # rustc version (https://www.rust-lang.org)
@@ -1706,6 +1704,13 @@
   # can slow down prompt by 1-2 milliseconds, so it's better to keep it turned off unless you
   # really need it.
   typeset -g POWERLEVEL9K_DISABLE_HOT_RELOAD=true
+
+  # Node version, only when mise has put a pinned one on PATH. Read from the
+  # path of `node` (…/mise/installs/node/<version>/bin/node), so no subprocess.
+  function prompt_mise_node() {
+    [[ ${commands[node]} == $HOME/.local/share/mise/installs/node/* ]] || return
+    p10k segment -f 2 -i '⬢' -t ${${commands[node]#*/installs/node/}%%/*}
+  }
 
   # If p10k is already loaded, reload configuration.
   # This works even with POWERLEVEL9K_DISABLE_HOT_RELOAD=true.

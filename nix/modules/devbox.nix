@@ -89,7 +89,7 @@ in
     # ── User ────────────────────────────────────────────────────────────────
     programs.zsh = {
       enable = true;
-      enableGlobalCompInit = false; # oh-my-zsh runs compinit itself
+      enableGlobalCompInit = false; # Home Manager's zsh runs compinit itself
     };
 
     users.users.${user} = {

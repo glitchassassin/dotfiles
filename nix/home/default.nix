@@ -21,11 +21,7 @@ in
   home.packages = with pkgs; [
     # Coding agents (llm-agents.nix tracks upstream releases daily)
     agents.claude-code
-    # Codex from nixpkgs: a few days behind, but llm-agents' build keeps its
-    # 2.2 GiB Rust vendor dir as a runtime dependency (paths embedded in the
-    # binary). Switch back to agents.codex once that's fixed:
-    # https://github.com/numtide/llm-agents.nix/issues/12753
-    codex
+    agents.codex
     agents.antigravity-cli # `agy`
 
     # Languages
@@ -54,17 +50,18 @@ in
   # ── zsh ───────────────────────────────────────────────────────────────────
   # Home Manager generates ~/.zshrc, ~/.zshenv and ~/.zprofile. Init order in
   # the generated ~/.zshrc (initContent's mkOrder): instant prompt (500),
-  # oh-my-zsh (800), powerlevel10k (900), fzf (910), direnv (1000), aliases
-  # (1100), the Mac's setup in darwin.nix (1400), then the p10k config and
-  # ~/.zshrc.local (1500).
+  # keymap (530), compinit (570), powerlevel10k (900), fzf (910), shell
+  # options (950), direnv, the completion and key setup below and, on the
+  # Mac, mise (1000), aliases (1100), the Mac's setup in darwin.nix (1400),
+  # then the p10k config and ~/.zshrc.local (1500).
   programs.zsh = {
     enable = true;
-    # oh-my-zsh runs compinit, so Home Manager skips its own; NixOS's global
-    # one is off too (programs.zsh.enableGlobalCompInit in devbox.nix).
-    oh-my-zsh = {
-      enable = true;
-      plugins = [ "git" ];
-    };
+    # Home Manager runs compinit; NixOS's global one is off
+    # (programs.zsh.enableGlobalCompInit in devbox.nix).
+    enableCompletion = true;
+    # zsh would pick vi mode from EDITOR=nvim.
+    defaultKeymap = "emacs";
+    setOptions = [ "INTERACTIVE_COMMENTS" ]; # `# comments` in pasted commands
     plugins = [
       {
         name = "powerlevel10k";
@@ -72,9 +69,7 @@ in
         file = "share/zsh-powerlevel10k/powerlevel10k.zsh-theme";
       }
     ];
-    shellAliases.tmux = "tmux -2";
-    # Home Manager sets history options after oh-my-zsh, so restate
-    # oh-my-zsh's (timestamps, 50k lines in memory) instead of HM's defaults.
+    # Shared between shells (Home Manager's default), with timestamps.
     history = {
       size = 50000;
       save = 10000;
@@ -92,6 +87,25 @@ in
           source "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh"
         fi
       '')
+      ''
+        # Case-insensitive completion that also matches mid-word, in a menu.
+        zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' 'r:|=*' 'l:|=* r:|=*'
+        zstyle ':completion:*' menu select
+        zstyle ':completion:*' list-colors '''
+
+        # Up/Down search history for what's typed so far.
+        autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+        zle -N up-line-or-beginning-search
+        zle -N down-line-or-beginning-search
+        bindkey '^[[A' up-line-or-beginning-search '^[OA' up-line-or-beginning-search
+        bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
+
+        # Keys the emacs keymap leaves unbound: Home, End, Delete, Ctrl-arrows.
+        bindkey '^[[H' beginning-of-line '^[OH' beginning-of-line '^[[1~' beginning-of-line
+        bindkey '^[[F' end-of-line '^[OF' end-of-line '^[[4~' end-of-line
+        bindkey '^[[3~' delete-char
+        bindkey '^[[1;5C' forward-word '^[[1;5D' backward-word
+      ''
       (lib.mkOrder 1500 ''
         [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 

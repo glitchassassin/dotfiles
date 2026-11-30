@@ -11,12 +11,6 @@
     helper =
     helper = !gh auth git-credential
 
-# `git difftool` opens VS Code (also works in a VS Code remote terminal).
-[diff]
-    tool = vscode
-[difftool "vscode"]
-    cmd = code --wait --diff \"$LOCAL\" \"$REMOTE\"
-
 # This file is linked to ~/.config/git/config. Machine-specific settings go in
 # ~/.gitconfig, which git reads after this one and `git config --global`
 # writes to.

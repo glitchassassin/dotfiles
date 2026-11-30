@@ -16,6 +16,8 @@ in
     man-pages
   ];
 
+  programs.zsh.shellAliases.ls = "ls --color=auto";
+
   # ── T3 Code server ────────────────────────────────────────────────────────
   # Listens on LAN + Tailscale addresses; the firewall only trusts tailscale0,
   # so in practice it's reachable from the tailnet only. Pair with `t3 pair`.
