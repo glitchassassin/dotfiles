@@ -1,0 +1,16 @@
+[user]
+    name = Jon Winsley
+    email = jon.winsley@gmail.com
+[pull]
+    rebase = true
+# Uses whichever gh is on PATH, so `gh auth setup-git` has nothing to add.
+[credential "https://github.com"]
+    helper =
+    helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+    helper =
+    helper = !gh auth git-credential
+
+# This file is linked to ~/.config/git/config. Machine-specific settings go in
+# ~/.gitconfig, which git reads after this one and `git config --global`
+# writes to.
