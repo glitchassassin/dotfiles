@@ -86,6 +86,10 @@ in
       };
     };
 
+    # SSH passes the client's TERM through; Ghostty's (xterm-ghostty) isn't in
+    # ncurses' database, and without it zsh's line editor breaks.
+    environment.systemPackages = [ pkgs.ghostty.terminfo ];
+
     # ── User ────────────────────────────────────────────────────────────────
     programs.zsh = {
       enable = true;
