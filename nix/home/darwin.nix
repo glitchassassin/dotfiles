@@ -18,6 +18,8 @@ in
   home.username = "jon";
   home.homeDirectory = "/Users/jon";
 
+  programs.home-manager.enable = true;
+
   home.sessionVariables = {
     ANDROID_HOME = "${home}/Library/Android/sdk";
     # Android Studio's bundled JDK. Homebrew's openjdk is only there for
