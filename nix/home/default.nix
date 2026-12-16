@@ -23,6 +23,8 @@ in
     agents.claude-code
     agents.codex
     agents.antigravity-cli # `agy`
+    # t3 finds the agents above on PATH, so skip its bundled copies.
+    (agents.t3code.override { providerPackages = [ ]; })
 
     # Languages
     python315 # newest CPython release; nixpkgs' `python3` lags a version

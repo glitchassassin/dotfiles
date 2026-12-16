@@ -2,16 +2,10 @@
 {
   config,
   pkgs,
-  inputs,
   ...
 }:
-let
-  agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-in
 {
   home.packages = with pkgs; [
-    # t3 finds the agents from default.nix on PATH, so skip its bundled copies.
-    (agents.t3code.override { providerPackages = [ ]; })
     gcc # nvim-treesitter compiles parsers (macOS uses Xcode's clang)
     man-pages
   ];
