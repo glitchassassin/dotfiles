@@ -14,6 +14,28 @@ let
   dotfiles = "${config.home.homeDirectory}/repos/dotfiles";
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}";
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  # Workaround for upstream nixpkgs Darwin Clang 23 failure in romkatv_libgit2
+  # (used by gitstatus -> zsh-powerlevel10k): -Wincompatible-pointer-types in
+  # src/config_file.c. Remove once nixpkgs fixes gitstatus on Darwin.
+  powerlevel10k =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      pkgs.zsh-powerlevel10k.override {
+        gitstatus = pkgs.gitstatus.overrideAttrs (old: {
+          buildInputs = map (
+            p:
+            if (p.pname or "") == "romkatv_libgit2" then
+              p.overrideAttrs (l: {
+                env = (l.env or { }) // {
+                  NIX_CFLAGS_COMPILE = "${l.env.NIX_CFLAGS_COMPILE or ""} -Wno-error=incompatible-pointer-types";
+                };
+              })
+            else
+              p
+          ) old.buildInputs;
+        });
+      }
+    else
+      pkgs.zsh-powerlevel10k;
 in
 {
   home.stateVersion = "26.05";
@@ -29,7 +51,7 @@ in
     # Languages
     python315 # newest CPython release; nixpkgs' `python3` lags a version
     uv
-    nodejs_latest # newest Node release line (26 today; moves to 27 when it ships)
+    nodejs # latest stable release (26 LTS today; avoids pre-releases in nodejs_latest)
     pnpm
 
     # Editor + CLI tools
@@ -67,7 +89,7 @@ in
     plugins = [
       {
         name = "powerlevel10k";
-        src = pkgs.zsh-powerlevel10k;
+        src = powerlevel10k;
         file = "share/zsh-powerlevel10k/powerlevel10k.zsh-theme";
       }
     ];
